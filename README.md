@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Palmahía Eventos
 
-## Getting Started
+App interna para planear, ejecutar y cerrar los eventos de Palmahía: presupuesto, patrocinios, contenido, carta y precios por horario, gastos y aprobaciones, mesas y reservas con link público, PoS paralelo, registro en vivo, legalización con fotos y cierre.
 
-First, run the development server:
+- Requisitos acordados: [docs/especificacion.md](docs/especificacion.md)
+- Convenciones del código: [docs/convenciones.md](docs/convenciones.md)
+
+## Correr en local
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre http://localhost:3000. Sin `DATABASE_URL` la app usa una base Postgres embebida (PGlite) en `~/.palmahia-eventos/pglite`, crea las tablas y carga usuarios de prueba (ver `src/db/seed.ts`). Los archivos se guardan en `.uploads/`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Variables en `.env.local`:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Para qué |
+|---|---|
+| `SESSION_SECRET` | Firma de las sesiones (obligatoria; ya generada en local). |
+| `DATABASE_URL` | Cadena de conexión de Neon. Si está, se usa Neon en vez de PGlite. |
+| `BLOB_READ_WRITE_TOKEN` | Token de Vercel Blob para facturas, fotos, flyers y comprobantes. |
+| `SEED_PIN` | PIN inicial de los usuarios del seed (por defecto `1234`). |
 
-## Learn More
+## Conectar Neon
 
-To learn more about Next.js, take a look at the following resources:
+1. Pega la cadena de conexión en `.env.local` como `DATABASE_URL=...`.
+2. Crea las tablas y los datos iniciales: `npm run db:migrar`.
+3. Entra con la cédula de Valentina y cambia cédulas y PIN reales desde **Administración**.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Si cambias `src/db/schema.ts`: `npm run db:generar` y luego `npm run db:migrar`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Desplegar en Vercel
 
-## Deploy on Vercel
+1. Sube el repo a GitHub e impórtalo en Vercel.
+2. Variables de entorno: `DATABASE_URL`, `SESSION_SECRET` (genera uno nuevo), `BLOB_READ_WRITE_TOKEN` (crea un Blob store en el proyecto).
+3. Antes del primer uso corre `npm run db:migrar` con la `DATABASE_URL` de producción.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Tipografías
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+El manual usa Brigiends Expanded / Akira Expanded (con licencia). Mientras tanto se usa Unbounded como sustituto web; para usar las originales, agrega los archivos `.woff2` y cámbialas en `src/app/layout.tsx` con `next/font/local`.

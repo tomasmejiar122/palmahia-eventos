@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "pedido_numero_unico" ON "pedidos" USING btree ("evento_id","numero");
